@@ -1,0 +1,244 @@
+{
+  "$defs": {
+    "BreakoutCondition": {
+      "additionalProperties": false,
+      "description": "True on a bar when its close breaks out of the channel of the previous `lookback` bars.\n\n`up`: close above the highest high of the previous `lookback` bars (the bar itself\nexcluded). `down`: close below the lowest low of the previous `lookback` bars.",
+      "properties": {
+        "direction": {
+          "enum": [
+            "up",
+            "down"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "indicator": {
+          "const": "breakout",
+          "title": "Indicator",
+          "type": "string"
+        },
+        "lookback": {
+          "description": "Channel length in bars, excluding the bar.",
+          "maximum": 250,
+          "minimum": 2,
+          "title": "Lookback",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "indicator",
+        "lookback",
+        "direction"
+      ],
+      "title": "BreakoutCondition",
+      "type": "object"
+    },
+    "Costs": {
+      "additionalProperties": false,
+      "properties": {
+        "commission_bps": {
+          "default": 5.0,
+          "description": "Commission per fill in basis points of traded notional.",
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Commission Bps",
+          "type": "number"
+        },
+        "slippage_bps": {
+          "default": 5.0,
+          "description": "Adverse price slippage per fill in basis points of the open price.",
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Slippage Bps",
+          "type": "number"
+        }
+      },
+      "title": "Costs",
+      "type": "object"
+    },
+    "PositionSizing": {
+      "additionalProperties": false,
+      "properties": {
+        "fraction": {
+          "default": 1.0,
+          "description": "Fraction of equity invested on entry.",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Fraction",
+          "type": "number"
+        },
+        "kind": {
+          "const": "fraction_of_equity",
+          "default": "fraction_of_equity",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "title": "PositionSizing",
+      "type": "object"
+    },
+    "RsiCondition": {
+      "additionalProperties": false,
+      "description": "True on a bar when RSI(period) at that bar's close is below/above threshold.",
+      "properties": {
+        "indicator": {
+          "const": "rsi",
+          "default": "rsi",
+          "title": "Indicator",
+          "type": "string"
+        },
+        "operator": {
+          "enum": [
+            "below",
+            "above"
+          ],
+          "title": "Operator",
+          "type": "string"
+        },
+        "period": {
+          "description": "RSI lookback in bars (Wilder smoothing).",
+          "maximum": 100,
+          "minimum": 2,
+          "title": "Period",
+          "type": "integer"
+        },
+        "threshold": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Threshold",
+          "type": "number"
+        }
+      },
+      "required": [
+        "period",
+        "operator",
+        "threshold"
+      ],
+      "title": "RsiCondition",
+      "type": "object"
+    },
+    "StopLoss": {
+      "additionalProperties": false,
+      "description": "Sell when the price falls `pct` percent below the entry fill price.\n\nThe stop order rests from the entry fill on. It triggers on the first bar whose low\nreaches the stop price and fills at the stop price, or at that bar's open if the bar\nopens below it (a gap), with the usual adverse slippage and commission.",
+      "properties": {
+        "kind": {
+          "const": "percent_below_entry",
+          "default": "percent_below_entry",
+          "title": "Kind",
+          "type": "string"
+        },
+        "pct": {
+          "description": "Percent below the entry fill price.",
+          "exclusiveMinimum": 0,
+          "maximum": 50,
+          "title": "Pct",
+          "type": "number"
+        }
+      },
+      "required": [
+        "pct"
+      ],
+      "title": "StopLoss",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A long-only single-ticker strategy driven by RSI or breakout entry/exit conditions.",
+  "properties": {
+    "costs": {
+      "$ref": "#/$defs/Costs",
+      "default": {
+        "commission_bps": 5.0,
+        "slippage_bps": 5.0
+      }
+    },
+    "end_date": {
+      "format": "date",
+      "title": "End Date",
+      "type": "string"
+    },
+    "entry": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RsiCondition"
+        },
+        {
+          "$ref": "#/$defs/BreakoutCondition"
+        }
+      ],
+      "title": "Entry"
+    },
+    "exit": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RsiCondition"
+        },
+        {
+          "$ref": "#/$defs/BreakoutCondition"
+        }
+      ],
+      "title": "Exit"
+    },
+    "initial_capital": {
+      "exclusiveMinimum": 0,
+      "maximum": 1000000000000.0,
+      "title": "Initial Capital",
+      "type": "number"
+    },
+    "name": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "position_sizing": {
+      "$ref": "#/$defs/PositionSizing",
+      "default": {
+        "fraction": 1.0,
+        "kind": "fraction_of_equity"
+      }
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "start_date": {
+      "format": "date",
+      "title": "Start Date",
+      "type": "string"
+    },
+    "stop_loss": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/StopLoss"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Optional; null for none."
+    },
+    "ticker": {
+      "description": "Upper-case ticker, e.g. AAPL, RELIANCE.NS or ^NSEI.",
+      "maxLength": 20,
+      "minLength": 1,
+      "pattern": "^\\^?[A-Z0-9][A-Z0-9.\\-^]{0,19}$",
+      "title": "Ticker",
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "ticker",
+    "start_date",
+    "end_date",
+    "initial_capital",
+    "entry",
+    "exit"
+  ],
+  "title": "Strategy",
+  "type": "object"
+}

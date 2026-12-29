@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+.venv/
+__pycache__/
+*.pyc
+
+# Build output
+dist/
+build/
+.next/
+.open-next/
+.wrangler/
+coverage/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+playwright-report/
+test-results/
+*.egg-info/
+*.tsbuildinfo
+
+# Local databases
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Secrets (QP-STD-006)
+.env
+.env.*
+.dev.vars
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
